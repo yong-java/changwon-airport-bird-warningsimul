@@ -1,0 +1,15 @@
+const vals=[35,25,15,90],names=['봄','여름','가을','겨울'];
+vals.forEach((v,i)=>{
+const x=30+i*(w-70)/4;
+ctx.fillStyle='#39bde8';ctx.fillRect(x,h-35-v*1.7,35,v*1.7);
+ctx.fillStyle='#d5e8f5';ctx.fillText(names[i],x,h-12);
+});
+ctx.fillStyle='#a9bed5';ctx.fillText('계절별 이동 관심도 (가상 예시)',15,18);
+}
+window.addEventListener('load',()=>{
+season();draw('replayCanvas',0,'replay');draw('aiCanvas',0,'ai');
+});
+window.addEventListener('resize',()=>{season();draw('replayCanvas',0,'replay');draw('aiCanvas',0,'ai');});
+</script>
+</body>
+</html>
