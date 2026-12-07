@@ -1,2 +1,2 @@
-# muan-bird-simulator
-Muan Airport Bird Strike Simulation
+# changwon-airport-bird-warningsimul
+changwon Airport Bird Strike Simulation
