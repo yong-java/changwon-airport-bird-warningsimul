@@ -75,17 +75,46 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <div class="card"><h3>WEATHER</h3><div class="metric" id="temperature">조회 전</div><p id="weatherStatus">날씨 데이터 대기</p></div>
 </div>
 <div class="panel">
-<h3>무안공항 인근 현재 날씨</h3>
-<button onclick="getWeather()">무료 날씨 데이터 조회</button>
-<p id="weatherResult">조회 전</p>
+  <h3>WEATHER INFORMATION</h3>
+  <p>주남·동판저수지 주변 현재 기상정보</p>
+
+  <button onclick="getWeather()">현재 기상정보 조회</button>
+
+  <div id="weatherResult" style="margin-top:20px">
+    기상정보 조회 전
+  </div>
+
+  <hr>
+
+  <h3>WEATHER & BIRD MIGRATION</h3>
+  <div id="weatherAssessment">
+    기상정보 조회 후 기상 조건과 조류 이동의 관계를 확인합니다.
+  </div>
+
+  <p class="small">
+    풍속·풍향·강수량·기온은 조류의 비행과 이동에 영향을 줄 수 있는 환경 요인입니다.
+    실제 이동 여부는 조류 관측자료와 함께 검증해야 합니다.
+  </p>
 </div>
-<div class="panel">
-<h3>계절별 이동 관심도</h3>
-<canvas id="seasonChart"></canvas>
-<p class="small">가상 예시 그래프. 실제 가창오리 관측 통계가 아닙니다.</p>
+<div class="card">
+  <h3>SPECIES</h3>
+  <div class="metric">가창오리</div>
+  <p><i>Anas formosa</i></p>
+  <ul class="species-facts">
+    <li><b>평균 비행 고도:</b> 100~300m</li>
+    <li><b>비행 속도:</b> 시속 65~75km</li>
+    <li><b>비행 형태:</b> 군집 비행</li>
+    <li><b>활발한 이동:</b> 새벽과 황혼</li>
+    <li><b>봄철 이동:</b> 3~4월 북상</li>
+    <li><b>가을철 이동:</b> 10~11월 남하</li>
+    <li><b>주요 이동 경로:</b> 내륙 하천 및 계곡</li>
+    <li><b>월동 특성:</b> 겨울철 저수지 등에서 월동</li>
+  </ul>
+  <p class="small">
+    비행 고도와 속도는 제공된 참고자료 기준입니다.
+    실제 이동 경로와 고도는 관측자료를 통해 검증해야 합니다.
+  </p>
 </div>
- <div class="panel" id="migrationAnalysis">
-  <div class="tag">02 · HABITAT & MIGRATION</div>
   <h2>가창오리 서식지 및 이동 분석</h2>
   <p>서식지, 계절, 시간대, 과거 기상 조건을 결합하여 이동 특성을 분석한다.</p>
 
@@ -110,17 +139,23 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
       <p class="small">직선거리 기준으로 입력</p>
     </div>
 
-    <div class="card">
-      <h3>SEASON</h3>
-      <label>분석 계절</label>
-      <select id="birdSeason">
-        <option value="winter">겨울</option>
-        <option value="spring">봄</option>
-        <option value="summer">여름</option>
-        <option value="autumn">가을</option>
-      </select>
-    </div>
+   <div class="card">
+  <h3>SEASON</h3>
+  <div class="metric">11월 21일 ~ 3월 10일</div>
+  <p>주남·동판저수지 월동 및 주변 이동 분석 기간</p>
 
+  <ul class="species-facts">
+    <li><b>봄철 북상:</b> 3월 ~ 4월</li>
+    <li><b>가을철 남하:</b> 10월 ~ 11월</li>
+    <li><b>주요 월동 시기:</b> 11월 하순 ~ 3월 초</li>
+  </ul>
+
+  <p class="small">
+    계절별 이동 시기는 참고자료에 제시된 대략적인 기간입니다.
+    실제 이동 시작일과 종료일은 개체 및 기상 조건에 따라 달라질 수 있습니다.
+    본 시뮬레이션은 월동기 분석 기간을 별도로 설정합니다.
+  </p>
+</div>
     <div class="card">
       <h3>TIME PERIOD</h3>
       <label>이동 시간대</label>
@@ -241,18 +276,54 @@ style="padding:12px;background:#102337;color:white;border:1px solid #35516b;bord
 
 <script>
 async function getWeather(){
-const result=document.getElementById('weatherResult');
-result.textContent='조회 중...';
-try{
-const url='https://api.open-meteo.com/v1/forecast?latitude=34.9914&longitude=126.3828&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m&timezone=Asia%2FSeoul';
-const response=await fetch(url);
-if(!response.ok)throw new Error('API error');
-const data=await response.json();
-const w=data.current;
-document.getElementById('temperature').textContent=w.temperature_2m+'°C';
-document.getElementById('weatherStatus').textContent='현재 날씨 조회 성공';
-result.innerHTML='기온: '+w.temperature_2m+'°C<br>습도: '+w.relative_humidity_2m+'%<br>강수량: '+w.precipitation+'mm<br>풍속: '+w.wind_speed_10m+'km/h<br>풍향: '+w.wind_direction_10m+'°';
-}catch(e){result.textContent='날씨 조회 실패. 인터넷 연결을 확인하세요.';}
+  const result = document.getElementById('weatherResult');
+  const assessment = document.getElementById('weatherAssessment');
+
+  result.textContent = '기상정보 조회 중...';
+
+  try {
+    // 주남저수지 주변 대표 좌표
+    const url = 'https://api.open-meteo.com/v1/forecast'
+      + '?latitude=35.306&longitude=128.675'
+      + '&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m'
+      + '&timezone=Asia%2FSeoul';
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('기상정보 API 오류');
+    }
+
+    const data = await response.json();
+    const w = data.current;
+
+    document.getElementById('temperature').textContent =
+      w.temperature_2m + '°C';
+
+    document.getElementById('weatherStatus').textContent =
+      '현재 기상정보 조회 성공';
+
+    result.innerHTML =
+      '<p>기온: ' + w.temperature_2m + '°C</p>' +
+      '<p>습도: ' + w.relative_humidity_2m + '%</p>' +
+      '<p>강수량: ' + w.precipitation + 'mm</p>' +
+      '<p>풍속: ' + w.wind_speed_10m + 'km/h</p>' +
+      '<p>풍향: ' + w.wind_direction_10m + '°</p>';
+
+    assessment.innerHTML =
+      '<p><b>기온:</b> 조류의 활동 및 월동 환경과 관련된 조건</p>' +
+      '<p><b>풍속·풍향:</b> 비행 방향과 이동 경로에 영향을 줄 수 있는 조건</p>' +
+      '<p><b>강수량:</b> 강수 여부에 따른 비행 활동 변화를 관찰할 조건</p>' +
+      '<p class="small">위 내용은 기상요인과 이동 특성의 연관성을 살펴보기 위한 분석 항목이며, 실제 이동을 확정하는 결과는 아닙니다.</p>';
+
+  } catch (error) {
+    result.textContent =
+      '기상정보 조회 실패: 인터넷 연결 또는 API 상태를 확인해주세요.';
+
+    document.getElementById('weatherStatus').textContent =
+      '기상정보 조회 실패';
+  }
+}
 async function getHistoricalWeather(){
  const date=document.getElementById('historyDate').value;
  const result=document.getElementById('historyResult');
