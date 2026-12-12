@@ -161,17 +161,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
     본 시뮬레이션은 월동기 분석 기간을 별도로 설정합니다.
   </p>
 </div>
-    <div class="card">
-      <h3>TIME PERIOD</h3>
-      <label>이동 시간대</label>
-      <select id="birdTime">
-        <option value="night">야간</option>
-        <option value="day">주간</option>
-        <option value="dawn">새벽·일출 전후</option>
-        <option value="unknown">미확인</option>
-      </select>
-    </div>
-  </div>
+    
 
   
 
@@ -433,16 +423,10 @@ async function runMigrationAnalysis() {
   try {
     const habitat = document.getElementById("habitat").value;
     const distanceText = document.getElementById("habitatDistance").value;
-    const time = document.getElementById("birdTime").value;
-
     const distance = parseFloat(distanceText);
-    const minAlt = 0;
-    const avgAlt = 440;
-    const maxAlt = 4500;
 
     if (!Number.isFinite(distance)) {
-      result.textContent = "서식지 거리를 확인해 주세요.";
-      return;
+      throw new Error("서식지와 공항 사이의 거리를 확인해 주세요.");
     }
 
     result.textContent = "실시간 기상정보를 불러오는 중입니다...";
@@ -455,7 +439,7 @@ async function runMigrationAnalysis() {
     const response = await fetch(url);
 
     if (!response.ok) {
-      throw new Error("기상정보를 가져오지 못했습니다.");
+      throw new Error("실시간 기상정보를 가져오지 못했습니다.");
     }
 
     const data = await response.json();
@@ -465,24 +449,43 @@ async function runMigrationAnalysis() {
       throw new Error("기상정보가 응답에 포함되지 않았습니다.");
     }
 
+    // 기본 조류 비행 고도
+    const baseMin = 0;
+    const baseAvg = 440;
+    const baseMax = 4500;
+
+    // 기상 조건에 따른 시뮬레이션 고도 변화
+    let altitudeChange = 0;
+    let reason = "기상 조건에 따른 별도 고도 변화 없음";
+
+    if (weather.precipitation > 0) {
+      altitudeChange -= 50;
+      reason = "강수 조건에 따른 고도 변화 적용";
+    }
+
+    if (weather.wind_speed_10m >= 30) {
+      altitudeChange -= 100;
+      reason = "강한 바람에 따른 고도 변화 적용";
+    } else if (weather.wind_speed_10m >= 15) {
+      altitudeChange -= 50;
+      reason = "풍속 증가에 따른 고도 변화 적용";
+    }
+
+    const predictedMin = Math.max(0, baseMin + altitudeChange);
+    const predictedAvg = Math.max(0, baseAvg + altitudeChange);
+    const predictedMax = Math.max(0, baseMax + altitudeChange);
+
     const habitatNames = {
       junam: "주남저수지",
       dongpan: "동판저수지"
     };
 
-    const timeNames = {
-      night: "야간",
-      day: "주간",
-      dawn: "새벽·일출 전후",
-      unknown: "미확인"
-    };
-
     result.innerHTML = `
-      <h3>조류 이동 분석 결과</h3>
-      <p><b>서식지:</b> ${habitatNames[habitat]}</p>
-      <p><b>공항까지 거리:</b> ${distance.toFixed(2)} km</p>
+      <h3>실시간 기상 기반 이동 분석 결과</h3>
+      <p><b>기상정보 기준 시각:</b> ${weather.time}</p>
+      <p><b>분석 서식지:</b> ${habitatNames[habitat]}</p>
+      <p><b>공항까지 거리:</b> ${distanceText}</p>
       <p><b>분석 기간:</b> 월동기 (11월 21일 ~ 3월 10일)</p>
-      <p><b>활동 시간:</b> ${timeNames[time]}</p>
 
       <hr>
       <h4>실시간 기상정보</h4>
@@ -493,14 +496,16 @@ async function runMigrationAnalysis() {
       <p>풍향: ${weather.wind_direction_10m} °</p>
 
       <hr>
-      <h4>가창오리 고도 정보</h4>
-      <p>최저 고도: ${minAlt} m</p>
-      <p>평균 고도: ${avgAlt} m</p>
-      <p>최고 고도: ${maxAlt} m</p>
+      <h4>조류 비행 고도 분석</h4>
+      <p>최저 고도: ${predictedMin} m</p>
+      <p>평균 고도: ${predictedAvg} m</p>
+      <p>최대 고도: ${predictedMax.toLocaleString()} m</p>
+
+      <p><b>분석 결과:</b> ${reason}</p>
 
       <p class="small">
-        본 결과는 기상정보와 설정된 조류 고도 자료를 이용한 규칙 기반 분석입니다.
-        실제 조류 이동 경로나 충돌 확률을 측정한 결과는 아닙니다.
+        기상 조건에 따른 고도 변화량은 시뮬레이션 가정값입니다.
+        실제 조류 비행 고도를 측정한 결과는 아닙니다.
       </p>
     `;
 
