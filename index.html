@@ -69,11 +69,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <section id="data">
 <div class="tag">01 · DATA ANALYSIS</div>
 <h2>가창오리 이동 및 기상 분석</h2>
-<div class="grid">
-<div class="card"><h3>SPECIES</h3><div class="metric">가창오리</div><p>Anas formosa</p></div>
-<div class="card"><h3>SEASON</h3><div class="metric">WINTER</div><p>월동기 집중 분석</p></div>
-<div class="card"><h3>WEATHER</h3><div class="metric" id="temperature">조회 전</div><p id="weatherStatus">날씨 데이터 대기</p></div>
-</div>
+
 <div class="panel">
   <h3>WEATHER INFORMATION</h3>
   <p>주남·동판저수지 주변 현재 기상정보</p>
@@ -277,12 +273,7 @@ async function getWeather(){
     const data = await response.json();
     const w = data.current;
 
-    document.getElementById('temperature').textContent =
-      w.temperature_2m + '°C';
-
-    document.getElementById('weatherStatus').textContent =
-      '기상정보 조회 성공';
-
+  
     result.innerHTML =
       '<p>기온: ' + w.temperature_2m + '°C</p>' +
       '<p>습도: ' + w.relative_humidity_2m + '%</p>' +
@@ -291,18 +282,26 @@ async function getWeather(){
       '<p>풍향: ' + w.wind_direction_10m + '°</p>' +
       '<p class="small">자료 기준 시각: ' + w.time + '</p>';
 
+  let summary = "현재 기상 조건에서 별도의 변화 조건이 확인되지 않았습니다.";
+
+    if (w.precipitation > 0 && w.wind_speed_10m >= 15) {
+      summary = "강수와 강한 바람이 함께 관측됩니다.";
+    } else if (w.precipitation > 0) {
+      summary = "강수 조건이 관측됩니다.";
+    } else if (w.wind_speed_10m >= 30) {
+      summary = "강한 바람이 관측됩니다.";
+    } else if (w.wind_speed_10m >= 15) {
+      summary = "비교적 강한 바람이 관측됩니다.";
+    }
+
     assessment.innerHTML =
-      '<p>기온: ' + w.temperature_2m + '°C</p>' +
-      '<p>풍속: ' + w.wind_speed_10m + 'km/h</p>' +
-      '<p>풍향: ' + w.wind_direction_10m + '°</p>' +
-      '<p>강수량: ' + w.precipitation + 'mm</p>' +
-      '<p class="small">기상 조건은 조류 이동에 영향을 줄 수 있는 환경 요인이며, 실제 이동 여부는 관측자료로 검증해야 합니다.</p>';
+      '<p>' + summary + '</p>' +
+      '<p class="small">기상 조건은 조류 이동에 영향을 줄 수 있는 환경 요인입니다. 실제 이동 여부는 관측자료로 검증해야 합니다.</p>';
 
   } catch (error) {
     result.textContent = '기상정보 조회 실패: ' + error.message;
 
-    document.getElementById('weatherStatus').textContent =
-      '기상정보 조회 실패';
+   
 
     assessment.textContent = '기상정보를 불러오지 못했습니다.';
   }
@@ -482,19 +481,12 @@ async function runMigrationAnalysis() {
 
     result.innerHTML = `
       <h3>실시간 기상 기반 이동 분석 결과</h3>
-      <p><b>기상정보 기준 시각:</b> ${weather.time}</p>
+      
       <p><b>분석 서식지:</b> ${habitatNames[habitat]}</p>
       <p><b>공항까지 거리:</b> ${distanceText}</p>
       <p><b>분석 기간:</b> 월동기 (11월 21일 ~ 3월 10일)</p>
 
-      <hr>
-      <h4>실시간 기상정보</h4>
-      <p>기온: ${weather.temperature_2m} ℃</p>
-      <p>습도: ${weather.relative_humidity_2m} %</p>
-      <p>강수량: ${weather.precipitation} mm</p>
-      <p>풍속: ${weather.wind_speed_10m} km/h</p>
-      <p>풍향: ${weather.wind_direction_10m} °</p>
-
+      
       <hr>
       <h4>조류 비행 고도 분석</h4>
       <p>최저 고도: ${predictedMin} m</p>
