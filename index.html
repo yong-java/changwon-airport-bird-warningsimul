@@ -105,7 +105,8 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
   <div class="metric">가창오리</div>
   <p><i>Anas formosa</i></p>
   <ul class="species-facts">
-    <li><b>평균 비행 고도:</b> 100~300m</li>
+    <li><b>고도 분석 범위:</b> 0~4,500m</li>
+    <li><b>설정 평균 고도:</b> 440m</li>
     <li><b>비행 속도:</b> 시속 65~75km</li>
     <li><b>비행 형태:</b> 군집 비행</li>
     <li><b>활발한 이동:</b> 새벽과 황혼</li>
@@ -127,21 +128,21 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
       <h3>HABITAT</h3>
       <label>분석할 서식지</label>
       <select id="habitat">
-        <option value="yeongam">영암호</option>
-        <option value="yeongsan">영산호</option>
-        <option value="other">기타 관측 지점</option>
+        <option value="junam">주남저수지</option>
+        <option value="dongpan">동판저수지</option>
       </select>
-      <p class="small">거리와 위치는 검증된 좌표 자료를 확보한 뒤 입력한다.</p>
+      <p class="small">가창오리의 월동기 이동을 분석하기 위한 가상 서식지 설정</p>
     </div>
 
     <div class="card">
       <h3>DISTANCE</h3>
-      <label>무안공항까지 거리 (km)</label>
-      <input id="habitatDistance" type="number" min="0"
-        placeholder="거리 입력"
+      <label>가상 창원공항까지 거리</label>
+      <input id="habitatDistance" type="text" readonly
+        value="거리 계산 중..."
         style="width:100%;padding:10px;background:#102337;color:white;border:1px solid #35516b">
-      <p class="small">직선거리 기준으로 입력</p>
+      <p class="small">공항 기준 좌표와 서식지 기준 좌표 사이의 직선거리</p>
     </div>
+  </div>
 
    <div class="card">
   <h3>SEASON</h3>
@@ -172,28 +173,28 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
     </div>
   </div>
 
-  <div class="panel">
-    <h3>FLIGHT ALTITUDE DATA</h3>
-    <p>가창오리의 관측 비행 고도 범위를 입력한다.</p>
+  
+
     <div class="grid">
-      <div>
-        <label>최저 관측 고도 (m)</label>
-        <input id="birdMinAlt" type="number" min="0" placeholder="미확인"
-          style="width:100%;padding:10px;background:#102337;color:white;border:1px solid #35516b">
-      </div>
-      <div>
-        <label>최고 관측 고도 (m)</label>
-        <input id="birdMaxAlt" type="number" min="0" placeholder="미확인"
-          style="width:100%;padding:10px;background:#102337;color:white;border:1px solid #35516b">
-      </div>
-      <div>
-        <label>비교할 항공기 고도 (m)</label>
-        <input id="aircraftAlt" type="number" min="0" placeholder="비교 고도"
-          style="width:100%;padding:10px;background:#102337;color:white;border:1px solid #35516b">
-      </div>
+    <div class="card">
+      <h3>MIN ALTITUDE</h3>
+      <div class="metric">0 m</div>
     </div>
-    <p class="small">실제 관측값을 입력해야 고도 중첩 여부를 평가할 수 있다. 추정값을 관측값으로 입력하지 않는다.</p>
+
+    <div class="card">
+      <h3>AVG ALTITUDE</h3>
+      <div class="metric">440 m</div>
+    </div>
+
+    <div class="card">
+      <h3>MAX ALTITUDE</h3>
+      <div class="metric">4,500 m</div>
+    </div>
   </div>
+
+  <p class="small">
+    본 시뮬레이션은 논문 및 기사 자료를 바탕으로 설정한 고도 범위를 사용합니다.
+  </p>
 
   <div class="panel">
     <h3>AI MIGRATION ANALYSIS</h3>
@@ -373,45 +374,79 @@ drawSeason();draw('replayCanvas',0);draw('aiCanvas',0);
 window.addEventListener('resize',()=>{
 drawSeason();draw('replayCanvas',0);draw('aiCanvas',0);
 });
+  const airportLocation = {
+  lat: 35.304800,
+  lon: 128.681500
+};
+
+const habitatLocations = {
+  junam: {
+    name: "주남저수지",
+    lat: 35.3175,
+    lon: 128.6780
+  },
+  dongpan: {
+    name: "동판저수지",
+    lat: 35.3028,
+    lon: 128.6775
+  }
+};
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = degree => degree * Math.PI / 180;
+
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) *
+    Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) ** 2;
+
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function updateHabitatDistance() {
+  const habitat = document.getElementById("habitat").value;
+  const location = habitatLocations[habitat];
+
+  const distance = calculateDistance(
+    airportLocation.lat,
+    airportLocation.lon,
+    location.lat,
+    location.lon
+  );
+
+  document.getElementById("habitatDistance").value =
+    distance.toFixed(2) + " km";
+}
+
+document.getElementById("habitat")
+  .addEventListener("change", updateHabitatDistance);
+
+updateHabitatDistance();
 async function runMigrationAnalysis() {
   const result = document.getElementById("migrationResult");
 
   try {
-    // 사용자 입력값 가져오기
-    const habitat = document.getElementById("habitat")?.value;
-    const distanceText = document.getElementById("habitatDistance")?.value;
-    const time = document.getElementById("birdTime")?.value;
+    const habitat = document.getElementById("habitat").value;
+    const distanceText = document.getElementById("habitatDistance").value;
+    const time = document.getElementById("birdTime").value;
 
-    const minAltText = document.getElementById("birdMinAlt")?.value;
-    const maxAltText = document.getElementById("birdMaxAlt")?.value;
-    const aircraftAltText = document.getElementById("aircraftAlt")?.value;
+    const distance = parseFloat(distanceText);
+    const minAlt = 0;
+    const avgAlt = 440;
+    const maxAlt = 4500;
 
-    const distance = Number(distanceText);
-    const minAlt = Number(minAltText);
-    const maxAlt = Number(maxAltText);
-    const aircraftAlt = Number(aircraftAltText);
-
-    // 입력값 검증
-    if (
-      !habitat || !time ||
-      distanceText === "" ||
-      minAltText === "" ||
-      maxAltText === "" ||
-      aircraftAltText === "" ||
-      !Number.isFinite(distance) || distance < 0 ||
-      !Number.isFinite(minAlt) ||
-      !Number.isFinite(maxAlt) ||
-      !Number.isFinite(aircraftAlt) ||
-      minAlt < 0 || maxAlt < minAlt || aircraftAlt < 0
-    ) {
-      result.textContent =
-        "입력 항목을 확인해 주세요. 거리와 고도는 0 이상의 숫자로 입력해야 합니다.";
+    if (!Number.isFinite(distance)) {
+      result.textContent = "서식지 거리를 확인해 주세요.";
       return;
     }
 
     result.textContent = "실시간 기상정보를 불러오는 중입니다...";
 
-    // 주남저수지 주변 실시간 기상정보 조회
     const url = "https://api.open-meteo.com/v1/forecast"
       + "?latitude=35.306&longitude=128.675"
       + "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m"
@@ -420,7 +455,7 @@ async function runMigrationAnalysis() {
     const response = await fetch(url);
 
     if (!response.ok) {
-      throw new Error("실시간 기상정보를 가져오지 못했습니다.");
+      throw new Error("기상정보를 가져오지 못했습니다.");
     }
 
     const data = await response.json();
@@ -430,35 +465,24 @@ async function runMigrationAnalysis() {
       throw new Error("기상정보가 응답에 포함되지 않았습니다.");
     }
 
-    // 항공기와 조류의 고도 중첩 여부
-    const overlap =
-      aircraftAlt >= minAlt && aircraftAlt <= maxAlt;
-
     const habitatNames = {
-      yeongam: "영암호",
-      yeongsan: "영산호",
-      other: "기타 관측 지점"
+      junam: "주남저수지",
+      dongpan: "동판저수지"
     };
 
     const timeNames = {
       night: "야간",
       day: "주간",
-      dawn: "새벽",
+      dawn: "새벽·일출 전후",
       unknown: "미확인"
     };
 
-    const assessment = overlap
-      ? "입력한 조류 고도 범위와 항공기 고도가 겹칩니다. 고도 중첩 가능성을 검토해야 합니다."
-      : "입력한 조류 고도 범위와 항공기 고도는 겹치지 않습니다.";
-
-    // 분석 결과 출력
     result.innerHTML = `
-      <h3>실시간 기상 기반 분석 결과</h3>
-      <p><b>기상정보 기준 시각:</b> ${weather.time}</p>
-      <p><b>서식지:</b> ${habitatNames[habitat] || habitat}</p>
-      <p><b>공항과의 입력 거리:</b> ${distance} km</p>
+      <h3>조류 이동 분석 결과</h3>
+      <p><b>서식지:</b> ${habitatNames[habitat]}</p>
+      <p><b>공항까지 거리:</b> ${distance.toFixed(2)} km</p>
       <p><b>분석 기간:</b> 월동기 (11월 21일 ~ 3월 10일)</p>
-      <p><b>활동 시간:</b> ${timeNames[time] || time}</p>
+      <p><b>활동 시간:</b> ${timeNames[time]}</p>
 
       <hr>
       <h4>실시간 기상정보</h4>
@@ -469,13 +493,13 @@ async function runMigrationAnalysis() {
       <p>풍향: ${weather.wind_direction_10m} °</p>
 
       <hr>
-      <h4>고도 중첩 분석</h4>
-      <p>조류 입력 고도: ${minAlt} ~ ${maxAlt} m</p>
-      <p>항공기 입력 고도: ${aircraftAlt} m</p>
-      <p><b>${assessment}</b></p>
+      <h4>가창오리 고도 정보</h4>
+      <p>최저 고도: ${minAlt} m</p>
+      <p>평균 고도: ${avgAlt} m</p>
+      <p>최고 고도: ${maxAlt} m</p>
 
       <p class="small">
-        본 결과는 실시간 기상정보와 사용자가 입력한 값을 이용한 규칙 기반 분석입니다.
+        본 결과는 기상정보와 설정된 조류 고도 자료를 이용한 규칙 기반 분석입니다.
         실제 조류 이동 경로나 충돌 확률을 측정한 결과는 아닙니다.
       </p>
     `;
