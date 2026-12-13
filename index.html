@@ -27,6 +27,134 @@ button,.btn{background:#078bb7;color:white;padding:12px 18px;border:0;border-rad
 select{padding:10px;background:#102337;color:white;border:1px solid #35516b}
 canvas{display:block;width:100%;height:260px;background:#091725;border:1px solid #294158;border-radius:8px}
 .warning{display:none;border:2px solid #ffb547;color:#ffcf79;padding:18px;margin-top:18px;background:#33230e}
+/* AI PREVENTION SIMULATION */
+#prevention .simulation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+#prevention .sim-panel {
+  background: #0b1a2b;
+  border: 1px solid #294b68;
+  border-radius: 10px;
+  padding: 15px;
+  min-width: 0;
+}
+
+#prevention .sim-map {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 50%, #244d42, #102b2c 65%, #091725);
+  border: 1px solid #315b64;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+#prevention #aiCanvas {
+  width: 100%;
+  height: 470px;
+  display: block;
+  border: 0;
+  background: transparent;
+}
+
+#prevention #altitudeCanvas {
+  width: 100%;
+  height: 280px;
+  display: block;
+  background: #091725;
+  border: 1px solid #294158;
+  border-radius: 8px;
+}
+
+#prevention .sim-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+#prevention .sim-stat {
+  background: #102337;
+  border: 1px solid #294158;
+  border-radius: 7px;
+  padding: 11px;
+}
+
+#prevention .sim-stat span {
+  display: block;
+  color: #8299b2;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+#prevention .sim-stat strong {
+  color: #eaf2ff;
+  font-size: 17px;
+}
+
+#prevention .bird-warning {
+  display: none;
+  background: #401719;
+  border: 2px solid #ff5555;
+  border-radius: 10px;
+  padding: 15px;
+  color: #fff;
+  margin: 12px 0;
+}
+
+#prevention .bird-warning.active {
+  display: block;
+}
+
+#prevention .bird-warning strong {
+  color: #ff7777;
+  font-size: 24px;
+}
+
+#prevention .sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#prevention .sim-controls button {
+  flex: 1;
+  min-width: 100px;
+}
+
+#prevention .sim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #c5d5e5;
+  margin-top: 10px;
+}
+
+#prevention .legend-line {
+  display: inline-block;
+  width: 22px;
+  height: 4px;
+  margin-right: 5px;
+  vertical-align: middle;
+  border-radius: 4px;
+}
+
+#prevention .risk-high {
+  color: #ff6868 !important;
+}
+
+@media (max-width: 850px) {
+  #prevention .simulation-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #prevention #aiCanvas {
+    height: 350px;
+  }
+}
 .small{font-size:12px;color:#8299b2}
 .airport-notice{
   background:#0c2a3b;
@@ -423,31 +551,73 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
   </p>
 </div>
 </section>
-<section id="prevention">
-<div class="tag">03 · AI PREVENTION</div>
-<h2>조류충돌 위험 예측 시뮬레이션</h2>
-<div class="panel">
-<label>기상 시나리오</label>
-<select id="condition">
-<option value="normal">일반 기상</option>
-<option value="wind">강한 바람</option>
-<option value="rain">강수 조건</option>
-<option value="winter">겨울철 월동기</option>
-</select>
-<button onclick="predict()">위험 분석 실행</button>
-<div id="warning" class="warning">
-<strong>BIRD WARNING</strong>
-<p id="warningText"></p>
-</div>
-<canvas id="aiCanvas"></canvas>
-<p class="small">조류 이동 경로와 항공기 비행 경로를 바탕으로 충돌 위험 구간을 분석합니다.</p>
-</div>
-<div class="grid">
-<div class="card"><h3>BEFORE</h3><p>기존 관찰 및 사후 대응 중심의 접근</p></div>
-<div class="card"><h3>WITH AI</h3><p>계절·기상·조류 이동 데이터를 결합한 사전 위험 분석</p></div>
-</div>
-</section>
+<span>13km 지점</span>
+          <strong id="aircraftAlt13">800 m</strong>
+        </div>
 
+        <div class="sim-stat">
+          <span>착륙 지점</span>
+          <strong>0 m</strong>
+        </div>
+      </div>
+
+      <div id="birdWarning" class="bird-warning">
+        <strong>BIRD WARNING</strong>
+        <h3 id="birdRiskLevel">충돌 위험 분석 대기</h3>
+        <p id="birdWarningText">
+          항공기와 조류의 위치·시간·고도 중첩 여부를 분석합니다.
+        </p>
+      </div>
+
+      <div class="sim-panel">
+        <h3>충돌 위험 분석 결과</h3>
+
+        <div class="sim-stat">
+          <span>경로 중첩 거리</span>
+          <strong id="overlapDistance">분석 대기</strong>
+        </div>
+
+        <div class="sim-stat">
+          <span>중첩 예상 고도</span>
+          <strong id="overlapAltitude">분석 대기</strong>
+        </div>
+
+        <div class="sim-stat">
+          <span>위험 판정</span>
+          <strong id="overlapRisk">분석 대기</strong>
+        </div>
+
+        <p class="small">
+          위험 등급은 시뮬레이션 가정에 따른 모델 판정이며 실제 충돌 확률과는 다릅니다.
+        </p>
+      </div>
+
+      <div class="sim-panel">
+        <h3>시뮬레이션 제어</h3>
+
+        <label for="condition">기상 시나리오</label>
+        <select id="condition">
+          <option value="normal">일반 기상</option>
+          <option value="wind">강한 바람</option>
+          <option value="rain">강수 조건</option>
+          <option value="winter">겨울철 월동기</option>
+        </select>
+
+        <div class="sim-controls">
+          <button onclick="predict()">위험 분석 실행</button>
+          <button onclick="playSimulation()">재생</button>
+          <button onclick="pauseSimulation()">일시정지</button>
+          <button onclick="resetSimulation()">처음으로</button>
+        </div>
+
+        <p id="simulationProgress" class="small">
+          시뮬레이션 준비 중
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
 <section id="conclusion">
 <div class="tag">04 · CONCLUSION</div>
 <h2>연구의 결론</h2>
@@ -461,7 +631,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 
 <footer>BIRD STRIKE PREVENTION AI · CHANGWON AIRPORT</footer>
 <script>
-function selectAirportFlight(flightCode) {
+async function selectAirportFlight(flightCode) {
   const flight = airportFlights.find(
     item => item.code === flightCode
   );
@@ -478,13 +648,14 @@ function selectAirportFlight(flightCode) {
 
   updateSelectedFlightDisplay();
 
-  const simulationInfo =
-    document.getElementById("simulationFlightInfo");
+  document.getElementById("simulationFlightInfo").textContent =
+    `${flight.code} · B737 · ARRIVAL`;
 
-  if (simulationInfo) {
-    simulationInfo.textContent =
-      `${flight.code} · Boeing 737 · 착륙 예정 ${flight.time}`;
-  }
+  document.getElementById("simulationLandingTime").textContent =
+    flight.time;
+
+  document.getElementById("simulationProgress").textContent =
+    "선택한 착륙 시각의 기상정보를 불러오는 중입니다.";
 
   document.getElementById("flightSelectionStatus").textContent =
     `${flight.code} 착륙 항공편이 시뮬레이션 대상으로 선택되었습니다.`;
@@ -492,9 +663,118 @@ function selectAirportFlight(flightCode) {
   document.getElementById("prevention").scrollIntoView({
     behavior: "smooth"
   });
+
+  // 이전 시뮬레이션 초기화
+  resetSimulation();
+
+  // 선택 항공편의 착륙 예정 시각 기상정보 조회
+  await getWeatherForFlight(flight);
 }
 
+let selectedSimulationWeather = null;
 
+async function getWeatherForFlight(flight) {
+  const result = document.getElementById("simulationWeather");
+
+  result.textContent =
+    "착륙 예정 시각의 시간별 기상예보 조회 중...";
+
+  try {
+    // 착륙 예정 시각을 가장 가까운 정각으로 변환
+    const forecastDate = new Date(
+      Math.round(flight.scheduledAt / 3600000) * 3600000
+    );
+
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Seoul",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(forecastDate);
+
+    const timeParts = Object.fromEntries(
+      parts.map(part => [part.type, part.value])
+    );
+
+    const targetTime =
+      `${timeParts.year}-${timeParts.month}-${timeParts.day}` +
+      `T${timeParts.hour}:00`;
+
+    const params = new URLSearchParams({
+      latitude: airportLocation.lat,
+      longitude: airportLocation.lon,
+      hourly: [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "precipitation",
+        "wind_speed_10m",
+        "wind_direction_10m",
+        "weather_code"
+      ].join(","),
+      timezone: "Asia/Seoul",
+      forecast_days: "2"
+    });
+
+    const response = await fetch(
+      "https://api.open-meteo.com/v1/forecast?" + params
+    );
+
+    if (!response.ok) {
+      throw new Error("시간별 기상예보 조회 실패");
+    }
+
+    const data = await response.json();
+    const hourly = data.hourly;
+
+    if (!hourly || !hourly.time) {
+      throw new Error("시간별 예보 자료가 없습니다.");
+    }
+
+    const index = hourly.time.indexOf(targetTime);
+
+    if (index === -1) {
+      throw new Error(
+        "선택한 착륙 시각의 예보 자료를 찾을 수 없습니다."
+      );
+    }
+
+    selectedSimulationWeather = {
+      time: hourly.time[index],
+      temperature: hourly.temperature_2m[index],
+      humidity: hourly.relative_humidity_2m[index],
+      precipitation: hourly.precipitation[index],
+      windSpeed: hourly.wind_speed_10m[index],
+      windDirection: hourly.wind_direction_10m[index],
+      weatherCode: hourly.weather_code[index]
+    };
+
+    const w = selectedSimulationWeather;
+
+    result.innerHTML = `
+      <p><b>착륙 예정 시각:</b> ${flight.time}</p>
+      <p><b>예보 기준 시각:</b> ${w.time}</p>
+      <p><b>기온:</b> ${w.temperature} °C</p>
+      <p><b>습도:</b> ${w.humidity} %</p>
+      <p><b>강수량:</b> ${w.precipitation} mm</p>
+      <p><b>풍속:</b> ${w.windSpeed} km/h</p>
+      <p><b>풍향:</b> ${w.windDirection}°</p>
+      <p class="small">
+        Open-Meteo 시간별 예보 · 착륙 시각과 가장 가까운 정각 기준
+      </p>
+    `;
+
+    document.getElementById("simulationProgress").textContent =
+      "착륙 시각 기상정보 조회 완료";
+
+  } catch (error) {
+    selectedSimulationWeather = null;
+    result.textContent =
+      "기상정보 조회 실패: " + error.message;
+  }
+}
 
 
 async function getWeather() {
@@ -538,37 +818,421 @@ async function getWeather() {
 }
 
 
-function draw(id,frame){
-const c=document.getElementById(id);
-const rect=c.getBoundingClientRect();
-const w=rect.width,h=260,dpr=window.devicePixelRatio||1;
-c.width=w*dpr;c.height=h*dpr;
-const ctx=c.getContext('2d');
-ctx.scale(dpr,dpr);
-ctx.fillStyle='#091725';ctx.fillRect(0,0,w,h);
-ctx.strokeStyle='#19344b';
-for(let x=0;x<w;x+=35){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-for(let y=0;y<h;y+=35){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-ctx.fillStyle='#63d9ff';ctx.fillText('CHANGWON AIRPORT · SIMULATION',15,22);
-ctx.fillStyle='#63d9ff';ctx.fillText('AIRCRAFT',w*.65,h*.55);
-ctx.fillRect(w*.65+(frame%30),h*.58,24,5);
-ctx.fillStyle='#ffbd55';
-ctx.beginPath();ctx.arc(w*.3+Math.sin(frame/10)*30,h*.35,7,0,Math.PI*2);ctx.fill();
-ctx.fillText('BIRD',w*.3+15,h*.35);
+
+
+
+// =====================================
+// AI PREVENTION SIMULATION
+// =====================================
+
+let simulationProgress = 0;
+let simulationTimer = null;
+let simulationRunning = false;
+
+const birdBaseAltitude = {
+  min: 0,
+  avg: 440,
+  max: 4500
+};
+
+let birdAltitude = { ...birdBaseAltitude };
+let simulationRisk = null;
+
+// B737 가상 접근 고도 모델
+function getAircraftAltitude(distance) {
+  if (distance >= 27) return 3200;
+  if (distance >= 13) {
+    return 800 + (distance - 13) * (2400 / 14);
+  }
+  return distance * (800 / 13);
 }
 
+// 기상 시나리오에 따른 조류 고도 보정
+function applyBirdWeatherCondition() {
+  const condition = document.getElementById("condition").value;
 
-function predict(){
-const condition=document.getElementById('condition').value;
-const messages={
-normal:'일반 기상 조건의 가상 시나리오입니다. 실제 관측 데이터 확인이 필요합니다.',
-wind:'강풍 가상 시나리오입니다. 풍향과 풍속에 따른 이동 변화를 분석해야 합니다.',
-rain:'강수 가상 시나리오입니다. 강수 조건과 이동의 관계 검증이 필요합니다.',
-winter:'겨울철 월동기 가상 시나리오입니다. 실제 가창오리 관측 기록으로 이동 패턴을 분석합니다.'
-};
-document.getElementById('warning').style.display='block';
-document.getElementById('warningText').textContent=messages[condition];
-draw('aiCanvas',20);
+  let change = 0;
+  let reason = "기본 고도 설정";
+
+  if (condition === "wind") {
+    change = -100;
+    reason = "강풍 가정: 고도 -100m";
+  } else if (condition === "rain") {
+    change = -50;
+    reason = "강수 가정: 고도 -50m";
+  }
+
+  birdAltitude = {
+    min: Math.max(0, birdBaseAltitude.min + change),
+    avg: Math.max(0, birdBaseAltitude.avg + change),
+    max: Math.max(0, birdBaseAltitude.max + change)
+  };
+
+  document.getElementById("birdMinAltitude").textContent =
+    birdAltitude.min.toLocaleString() + " m";
+
+  document.getElementById("birdAvgAltitude").textContent =
+    birdAltitude.avg.toLocaleString() + " m";
+
+  document.getElementById("birdMaxAltitude").textContent =
+    birdAltitude.max.toLocaleString() + " m";
+
+  document.getElementById("birdWeatherAdjustment").textContent = reason;
+}
+
+// 지도 그리기
+function draw(id, frame = 0) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+
+  const width = rect.width;
+  const height = rect.height;
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  ctx.fillStyle = "#102b2b";
+  ctx.fillRect(0, 0, width, height);
+
+  // 지도 배경 격자
+  ctx.strokeStyle = "rgba(180,210,190,.12)";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x < width; x += 35) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < height; y += 35) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+
+  const airport = { x: width * 0.5, y: height * 0.49 };
+  const junam = { x: width * 0.23, y: height * 0.67 };
+  const dongpan = { x: width * 0.77, y: height * 0.67 };
+
+  // 13km / 27km 범위
+  [0.19, 0.39].forEach((radius, index) => {
+    ctx.beginPath();
+    ctx.arc(airport.x, airport.y, width * radius, 0, Math.PI * 2);
+    ctx.strokeStyle = index === 0 ? "#f5c342" : "#f28ab0";
+    ctx.setLineDash([9, 7]);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#f5c342";
+  ctx.fillText("13 km", airport.x + 12, airport.y - width * 0.19);
+
+  ctx.fillStyle = "#f28ab0";
+  ctx.fillText("27 km", airport.x + 12, airport.y - width * 0.39);
+
+  // B737 경로
+  const planeStart = {
+    x: width * 0.02,
+    y: height * 0.87
+  };
+
+  ctx.beginPath();
+  ctx.moveTo(planeStart.x, planeStart.y);
+  ctx.lineTo(airport.x, airport.y);
+  ctx.strokeStyle = "#398cff";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // 조류 이동 경로
+  ctx.beginPath();
+  ctx.moveTo(junam.x, junam.y);
+  ctx.lineTo(dongpan.x, dongpan.y);
+  ctx.strokeStyle = "#7bea55";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // 경로 중첩 후보 위치
+  const overlap = {
+    x: width * 0.31,
+    y: height * 0.67
+  };
+
+  ctx.beginPath();
+  ctx.arc(overlap.x, overlap.y, 11, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,65,65,.25)";
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(overlap.x, overlap.y, 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#ff5555";
+  ctx.fill();
+
+  ctx.fillStyle = "#ff7777";
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillText("중첩 후보", overlap.x + 10, overlap.y - 12);
+
+  // 항공기 위치
+  const progress = simulationProgress / 100;
+
+  const planeX =
+    planeStart.x + (airport.x - planeStart.x) * progress;
+
+  const planeY =
+    planeStart.y + (airport.y - planeStart.y) * progress;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText("✈", planeX - 8, planeY - 8);
+
+  // 조류 무리 위치
+  const birdX =
+    junam.x + (dongpan.x - junam.x) * progress;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 16px sans-serif";
+
+  for (let i = 0; i < 5; i++) {
+    ctx.fillText(
+      "◆",
+      birdX + Math.sin(i) * 12,
+      junam.y + Math.cos(i) * 7
+    );
+  }
+
+  // 지명 및 공항
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 13px sans-serif";
+  ctx.fillText("주남저수지", junam.x - 28, junam.y + 25);
+  ctx.fillText("동판저수지", dongpan.x - 28, dongpan.y + 25);
+  ctx.fillText("창원국제공항 (가상)", airport.x - 65, airport.y - 13);
+
+  ctx.font = "12px sans-serif";
+  ctx.fillStyle = "#9ecbff";
+  ctx.fillText("B737 착륙 경로", 15, 22);
+
+  ctx.fillStyle = "#a6f58c";
+  ctx.fillText("가창오리 이동 경로", 15, 42);
+}
+
+// 고도 그래프
+function drawAltitudeGraph() {
+  const canvas = document.getElementById("altitudeCanvas");
+  if (!canvas) return;
+
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+
+  const w = rect.width;
+  const h = rect.height;
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  ctx.fillStyle = "#091725";
+  ctx.fillRect(0, 0, w, h);
+
+  const left = 48;
+  const right = w - 15;
+  const top = 25;
+  const bottom = h - 35;
+
+  const maxAltitude = 5000;
+
+  const x = distance =>
+    left + ((27 - distance) / 14) * (right - left);
+
+  const y = altitude =>
+    bottom - (altitude / maxAltitude) * (bottom - top);
+
+  // 그래프 격자
+  ctx.strokeStyle = "#294158";
+  ctx.fillStyle = "#a9bed5";
+  ctx.font = "11px sans-serif";
+
+  for (let altitude = 0; altitude <= 5000; altitude += 1000) {
+    ctx.beginPath();
+    ctx.moveTo(left, y(altitude));
+    ctx.lineTo(right, y(altitude));
+    ctx.stroke();
+
+    ctx.fillText(String(altitude), 5, y(altitude) + 4);
+  }
+
+  // 조류 최소~최대 범위
+  ctx.fillStyle = "rgba(123,234,85,.18)";
+  ctx.fillRect(
+    left,
+    y(birdAltitude.max),
+    right - left,
+    y(birdAltitude.min) - y(birdAltitude.max)
+  );
+
+  // 조류 평균 고도
+  ctx.beginPath();
+  ctx.moveTo(left, y(birdAltitude.avg));
+  ctx.lineTo(right, y(birdAltitude.avg));
+  ctx.strokeStyle = "#7bea55";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 항공기 고도 곡선
+  ctx.beginPath();
+
+  for (let distance = 27; distance >= 13; distance -= 0.25) {
+    const px = x(distance);
+    const py = y(getAircraftAltitude(distance));
+
+    if (distance === 27) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+
+  ctx.strokeStyle = "#398cff";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // 축 라벨
+  ctx.fillStyle = "#a9bed5";
+  ctx.fillText("거리 (km)", w - 65, h - 8);
+  ctx.fillText("27", left, h - 12);
+  ctx.fillText("13", right - 12, h - 12);
+
+  ctx.fillStyle = "#398cff";
+  ctx.fillText("B737", left + 8, top + 12);
+
+  ctx.fillStyle = "#7bea55";
+  ctx.fillText("조류 평균 고도", left + 55, top + 12);
+}
+
+// 고도 중첩 후보 계산
+function analyzeOverlap() {
+  const candidates = [];
+
+  for (let distance = 13; distance <= 27; distance += 0.1) {
+    const aircraft = getAircraftAltitude(distance);
+
+    if (
+      aircraft >= birdAltitude.min &&
+      aircraft <= birdAltitude.max
+    ) {
+      candidates.push({
+        distance,
+        aircraftAltitude: aircraft
+      });
+    }
+  }
+
+  return candidates;
+}
+
+// 위험 분석
+function predict() {
+  applyBirdWeatherCondition();
+
+  const candidates = analyzeOverlap();
+
+  const warning = document.getElementById("birdWarning");
+  const level = document.getElementById("birdRiskLevel");
+  const message = document.getElementById("birdWarningText");
+
+  if (candidates.length > 0) {
+    const first = candidates[0];
+
+    simulationRisk = {
+      distance: first.distance,
+      altitude: first.aircraftAltitude
+    };
+
+    warning.classList.add("active");
+    warning.classList.add("risk-high");
+
+    level.textContent = "충돌 위험 중첩 후보 감지";
+
+    message.textContent =
+      "항공기 고도가 조류의 설정 고도 범위와 겹치는 구간이 있습니다. " +
+      "실제 위치와 시간 동시성은 추가 검증이 필요합니다.";
+
+    document.getElementById("overlapDistance").textContent =
+      first.distance.toFixed(1) + " km";
+
+    document.getElementById("overlapAltitude").textContent =
+      Math.round(first.aircraftAltitude).toLocaleString() + " m";
+
+    document.getElementById("overlapRisk").textContent =
+      "고도 중첩 후보";
+  } else {
+    simulationRisk = null;
+
+    warning.classList.remove("active");
+    warning.classList.remove("risk-high");
+
+    document.getElementById("overlapDistance").textContent =
+      "중첩 없음";
+
+    document.getElementById("overlapAltitude").textContent =
+      "중첩 없음";
+
+    document.getElementById("overlapRisk").textContent =
+      "고도 중첩 미확인";
+  }
+
+  draw("aiCanvas", simulationProgress);
+  drawAltitudeGraph();
+}
+
+// 재생
+function playSimulation() {
+  if (simulationRunning) return;
+
+  simulationRunning = true;
+
+  simulationTimer = setInterval(() => {
+    simulationProgress += 1;
+
+    if (simulationProgress >= 100) {
+      pauseSimulation();
+      simulationProgress = 100;
+    }
+
+    draw("aiCanvas", simulationProgress);
+
+    document.getElementById("simulationProgress").textContent =
+      "시뮬레이션 진행률: " + simulationProgress + "%";
+  }, 100);
+}
+
+// 일시정지
+function pauseSimulation() {
+  simulationRunning = false;
+  clearInterval(simulationTimer);
+}
+
+// 처음으로
+function resetSimulation() {
+  pauseSimulation();
+
+  simulationProgress = 0;
+
+  draw("aiCanvas", 0);
+
+  document.getElementById("simulationProgress").textContent =
+    "시뮬레이션 초기화 완료";
 }
 window.addEventListener("load", () => {
   updateAirportClock();
@@ -576,7 +1240,7 @@ window.addEventListener("load", () => {
   getAirportWeather();
 
   draw("aiCanvas", 0);
-
+  drawAltitudeGraph();
   // 조회 시각 1초마다 갱신
   setInterval(updateAirportClock, 1000);
 
@@ -586,6 +1250,7 @@ window.addEventListener("load", () => {
 
 window.addEventListener("resize", () => {
   draw("aiCanvas", 0);
+  drawAltitudeGraph();
 });
   const airportLocation = {
   lat: 35.304800,
