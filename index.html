@@ -28,6 +28,100 @@ select{padding:10px;background:#102337;color:white;border:1px solid #35516b}
 canvas{display:block;width:100%;height:260px;background:#091725;border:1px solid #294158;border-radius:8px}
 .warning{display:none;border:2px solid #ffb547;color:#ffcf79;padding:18px;margin-top:18px;background:#33230e}
 .small{font-size:12px;color:#8299b2}
+.airport-notice{
+  background:#0c2a3b;
+  border:1px solid #23617a;
+  border-left:4px solid #63d9ff;
+  border-radius:8px;
+  padding:18px;
+  margin:18px 0;
+}
+
+.schedule-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:14px 0;
+  color:#a9bed5;
+  font-size:13px;
+}
+
+.schedule-table-wrap{
+  overflow-x:auto;
+  border:1px solid #294158;
+  border-radius:8px;
+}
+
+.schedule-table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:680px;
+  background:#0b1a29;
+}
+
+.schedule-table th,
+.schedule-table td{
+  padding:13px 12px;
+  border-bottom:1px solid #294158;
+  text-align:center;
+  white-space:nowrap;
+}
+
+.schedule-table th{
+  color:#63d9ff;
+  background:#102b40;
+  font-size:13px;
+}
+
+.schedule-table tr.in-window{background:#102b36}
+.schedule-table tr.out-window{opacity:.72}
+
+.range-label{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:12px;
+  background:#123e31;
+  color:#9cf0c4;
+}
+
+.wait-label{
+  color:#8299b2;
+  font-size:12px;
+}
+
+.flight-select-button{
+  margin:0;
+  padding:8px 12px;
+  font-size:12px;
+}
+
+.selection-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:14px;
+  margin-top:18px;
+}
+
+.selection-box{
+  background:#0b1a29;
+  border:1px solid #294158;
+  border-radius:8px;
+  padding:16px;
+  min-height:120px;
+}
+
+.selection-box h3{margin-top:0}
+.selection-value{
+  color:#eaf2ff;
+  font-weight:bold;
+  line-height:1.7;
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
 footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2}
 </style>
 </head>
@@ -37,7 +131,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <nav>
 <a href="#intro">INTRO</a>
 <a href="#data">DATA</a>
-<a href="#replay">REPLAY</a>
+<a href="#airport">AIRPORT</a>
 <a href="#prevention">AI PREVENTION</a>
 <a href="#conclusion">CONCLUSION</a>
 </nav>
@@ -189,15 +283,87 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 
 </section>
 
-<section id="replay">
-<div class="tag">02 · HISTORICAL RECONSTRUCTION</div>
-<h2>무안공항 상황 재현</h2>
-<p>확보한 과거 기록을 기반으로 상황을 재구성하기 위한 시뮬레이션입니다.</p>
+<section id="airport">
+<div class="tag">02 · AIRPORT OPERATIONS</div>
 
-<canvas id="replayCanvas"></canvas>
-<button onclick="startReplay()">재생</button>
-<button onclick="stopReplay()">정지</button>
-<p class="small">현재 화면은 가상 시나리오이며 실제 사고 당시 위치와 시간 자료가 아닙니다.</p>
+<h2>창원공항 항공편 운항 스케줄</h2>
+
+<p>
+가상 창원공항의 B737 운항 스케줄입니다.
+실제 항공사의 운항편이 아닌 연구용 시뮬레이션 편명입니다.
+</p>
+
+<div class="airport-notice">
+  <strong>BIRD DETECTION SYSTEM · 예측 대상 안내</strong>
+  <p style="margin:8px 0 0;color:#d8eafa">
+    조류 탐지 시스템은 DATA에서 확인한 기준 시각으로부터
+    <b>2~3시간 후</b> 이륙 또는 착륙 예정인 항공기를 대상으로
+    조류 이동 및 충돌 위험을 예측합니다.
+  </p>
+</div>
+
+<div class="panel">
+  <h3>FLIGHT SCHEDULE</h3>
+
+  <div class="schedule-meta">
+    <span>기준 시각:
+      <b id="airportBaseTime">DATA 기상정보 조회 전</b>
+    </span>
+
+    <span>예측 시간 범위:
+      <b id="airportTargetWindow">기준 시각 확인 후 표시</b>
+    </span>
+
+    <span>기종: <b>Boeing 737</b></span>
+  </div>
+
+  <div id="airportScheduleStatus" aria-live="polite">
+    DATA 영역에서 현재 기상정보를 조회하면
+    7편의 스케줄을 생성합니다.
+  </div>
+
+  <div id="airportScheduleTable"
+       class="schedule-table-wrap"
+       style="display:none;margin-top:15px">
+  </div>
+
+  <p class="small">
+    총 7편(이륙 4편·착륙 3편)을 표시합니다.
+    기준 시각으로부터 2시간 이상 3시간 이하인 항공편만
+    선택할 수 있습니다.
+  </p>
+</div>
+
+<div class="panel">
+  <h3>SIMULATION TARGET SELECTION</h3>
+
+  <p>
+    예측 시간 범위에 포함되는 스케줄을 클릭하면
+    이륙 대상과 착륙 대상이 각각 따로 선택됩니다.
+  </p>
+
+  <div class="selection-grid">
+
+    <div class="selection-box">
+      <h3>DEPARTURE TARGET</h3>
+      <div id="selectedDeparture" class="selection-value">
+        선택된 이륙 항공편 없음
+      </div>
+    </div>
+
+    <div class="selection-box">
+      <h3>ARRIVAL TARGET</h3>
+      <div id="selectedArrival" class="selection-value">
+        선택된 착륙 항공편 없음
+      </div>
+    </div>
+
+  </div>
+
+  <p id="flightSelectionStatus" class="small" aria-live="polite">
+    항공편을 선택하면 다음 단계에서 사용할 대상 정보만 제공합니다.
+    
+  </p>
 </div>
 </section>
 
@@ -237,41 +403,70 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <p>본 사이트는 연구용 시뮬레이션이며 실제 공항 운용 시스템이 아닙니다.</p>
 </section>
 
-<footer>BIRD STRIKE PREVENTION AI · MUAN AIRPORT</footer>
-
+<footer>BIRD STRIKE PREVENTION AI · CHANGWON AIRPORT</footer>
 <script>
-async function getWeather(){
-  const result = document.getElementById('weatherResult');
-  
-  result.textContent = '실시간 기상정보 조회 중...';
+function selectAirportFlight(flightCode) {
+  const flight = airportFlights.find(
+    item => item.code === flightCode
+  );
+
+  if (!flight || !flight.isTarget) return;
+
+  selectedAirportFlights[flight.operation] = flight;
+
+  updateSelectedFlightDisplay();
+
+  const status =
+    document.getElementById("flightSelectionStatus");
+
+  const operationLabel =
+    flight.operation === "departure" ? "이륙" : "착륙";
+
+  status.textContent =
+    `${flight.code} ${operationLabel} 항공편을 선택했습니다. 다음 단계에서 해당 유형의 시뮬레이션 화면과 연결할 수 있도록 선택 정보를 보관했습니다. 아직 시뮬레이션은 생성되지 않았습니다.`;
+}
+
+async function getWeather() {
+  const result = document.getElementById("weatherResult");
+
+  result.textContent = "실시간 기상정보 조회 중...";
 
   try {
-    // 주남저수지 주변 대표 좌표
-    const url = 'https://api.open-meteo.com/v1/forecast'
-      + '?latitude=35.306&longitude=128.675'
-      + '&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m'
-      + '&timezone=Asia%2FSeoul';
+    const url = "https://api.open-meteo.com/v1/forecast"
+      + "?latitude=35.306&longitude=128.675"
+      + "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m"
+      + "&timezone=Asia%2FSeoul";
 
     const response = await fetch(url);
 
     if (!response.ok) {
-      throw new Error('기상정보 API 오류');
+      throw new Error("기상정보 API 오류");
     }
 
     const data = await response.json();
     const w = data.current;
 
-  
+    if (!w || !w.time) {
+      throw new Error("기상정보 또는 기준 시각이 없습니다.");
+    }
+
+    // DATA에서 조회한 시각을 스케줄 기준으로 저장
+    dataWeatherTimestamp = parseSeoulApiTime(w.time);
+
     result.innerHTML =
-      '<p>기온: ' + w.temperature_2m + '°C</p>' +
-      '<p>습도: ' + w.relative_humidity_2m + '%</p>' +
-      '<p>강수량: ' + w.precipitation + 'mm</p>' +
-      '<p>풍속: ' + w.wind_speed_10m + 'km/h</p>' +
-      '<p>풍향: ' + w.wind_direction_10m + '°</p>' +
+      "<p>기온: " + w.temperature_2m + "°C</p>" +
+      "<p>습도: " + w.relative_humidity_2m + "%</p>" +
+      "<p>강수량: " + w.precipitation + "mm</p>" +
+      "<p>풍속: " + w.wind_speed_10m + "km/h</p>" +
+      "<p>풍향: " + w.wind_direction_10m + "°</p>" +
       '<p class="small">자료 기준 시각: ' + w.time + '</p>';
 
-  
+    // 기상정보 조회 성공 후 항공편 스케줄 생성
+    renderAirportSchedule();
 
+  } catch (error) {
+    result.textContent =
+      "기상정보 조회 실패: " + error.message;
   }
 }
 
@@ -293,26 +488,8 @@ ctx.fillStyle='#ffbd55';
 ctx.beginPath();ctx.arc(w*.3+Math.sin(frame/10)*30,h*.35,7,0,Math.PI*2);ctx.fill();
 ctx.fillText('BIRD',w*.3+15,h*.35);
 }
-function drawSeason(){
-const c=document.getElementById('seasonChart');
-const w=c.getBoundingClientRect().width,h=260,dpr=window.devicePixelRatio||1;
-c.width=w*dpr;c.height=h*dpr;
-const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
-ctx.fillStyle='#091725';ctx.fillRect(0,0,w,h);
-const vals=[35,25,15,90],names=['봄','여름','가을','겨울'];
-vals.forEach((v,i)=>{
-const x=30+i*(w-70)/4;
-ctx.fillStyle='#39bde8';ctx.fillRect(x,h-35-v*1.7,35,v*1.7);
-ctx.fillStyle='#d5e8f5';ctx.fillText(names[i],x,h-12);
-});
-ctx.fillStyle='#a9bed5';ctx.fillText('계절별 이동 관심도 (가상 예시)',15,18);
-}
-let timer=null,frame=0;
-function startReplay(){
-stopReplay();
-timer=setInterval(()=>{frame++;draw('replayCanvas',frame);},100);
-}
-function stopReplay(){if(timer)clearInterval(timer);timer=null;}
+
+
 function predict(){
 const condition=document.getElementById('condition').value;
 const messages={
@@ -325,11 +502,13 @@ document.getElementById('warning').style.display='block';
 document.getElementById('warningText').textContent=messages[condition];
 draw('aiCanvas',20);
 }
-window.addEventListener('load',()=>{
-drawSeason();draw('replayCanvas',0);draw('aiCanvas',0);
+window.addEventListener("load", () => {
+  renderAirportSchedule();
+  draw("aiCanvas", 0);
 });
-window.addEventListener('resize',()=>{
-drawSeason();draw('replayCanvas',0);draw('aiCanvas',0);
+
+window.addEventListener("resize", () => {
+  draw("aiCanvas", 0);
 });
   const airportLocation = {
   lat: 35.304800,
