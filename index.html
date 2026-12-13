@@ -379,8 +379,8 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <div class="airport-notice">
   <strong>BIRD DETECTION SYSTEM</strong>
   <p style="margin:8px 0 0;color:#d8eafa">
-    현재 시각을 기준으로 2~3시간 후 이륙 및 착륙 예정인 항공편을
-    조류 이동 및 충돌 위험 예측 대상으로 선정합니다.
+    현재 시각을 기준으로 2~3시간 후  B737 항공편
+    
   </p>
 </div>
 
@@ -406,26 +406,19 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <div class="panel">
   <h3>SIMULATION TARGET SELECTION</h3>
 
-  <p>예측 대상 시간에 해당하는 항공편을 선택하세요.</p>
+  <p>예측 대상으로 선정된 항공편입니다.</p>
 
   <div class="selection-grid">
     <div class="selection-box">
-      <h3>DEPARTURE TARGET</h3>
-      <div id="selectedDeparture" class="selection-value">
-        선택된 이륙 항공편 없음
-      </div>
-    </div>
-
-    <div class="selection-box">
       <h3>ARRIVAL TARGET</h3>
       <div id="selectedArrival" class="selection-value">
-        선택된 착륙 항공편 없음
+        선택된 항공편 없음
       </div>
     </div>
   </div>
 
   <p id="flightSelectionStatus" class="small">
-    선택된 항공편은 해당 유형의 시뮬레이션 대상으로 지정됩니다.
+    항공편을 선택하면 AI PREVENTION 화면으로 이동합니다.
   </p>
 </div>
 </section>
@@ -472,7 +465,11 @@ function selectAirportFlight(flightCode) {
     item => item.code === flightCode
   );
 
-  if (!flight || flight.type !== "arrival" || flight.minutesUntil < 0) {
+  if (
+    !flight ||
+    flight.type !== "arrival" ||
+    !flight.isTarget
+  ) {
     return;
   }
 
@@ -480,8 +477,13 @@ function selectAirportFlight(flightCode) {
 
   updateSelectedFlightDisplay();
 
-  document.getElementById("simulationFlightInfo").textContent =
-    `${flight.code} · Boeing 737 · 착륙 예정 ${flight.time}`;
+  const simulationInfo =
+    document.getElementById("simulationFlightInfo");
+
+  if (simulationInfo) {
+    simulationInfo.textContent =
+      `${flight.code} · Boeing 737 · 착륙 예정 ${flight.time}`;
+  }
 
   document.getElementById("flightSelectionStatus").textContent =
     `${flight.code} 착륙 항공편이 시뮬레이션 대상으로 선택되었습니다.`;
@@ -490,6 +492,9 @@ function selectAirportFlight(flightCode) {
     behavior: "smooth"
   });
 }
+
+
+
 
 async function getWeather() {
   const result = document.getElementById("weatherResult");
@@ -589,19 +594,14 @@ window.addEventListener("resize", () => {
 // =====================================
 
 const AIRPORT_DAILY_SCHEDULE = [
-  { code: "CW101", type: "departure", time: "06:40" },
-  { code: "CW102", type: "arrival",   time: "08:00" },
-  { code: "CW103", type: "departure", time: "10:30" },
-  { code: "CW104", type: "arrival",   time: "12:00" },
-  { code: "CW105", type: "departure", time: "17:15" },
-  { code: "CW106", type: "arrival",   time: "20:45" },
-  { code: "CW107", type: "departure", time: "22:00" }
+  { code: "CW102", type: "arrival", time: "08:00" },
+  { code: "CW104", type: "arrival", time: "12:00" },
+  { code: "CW106", type: "arrival", time: "20:45" }
 ];
 
 let airportFlights = [];
 
 const selectedAirportFlights = {
-  departure: null,
   arrival: null
 };
 
