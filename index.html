@@ -472,20 +472,23 @@ function selectAirportFlight(flightCode) {
     item => item.code === flightCode
   );
 
-  if (!flight || !flight.isTarget) return;
+  if (!flight || flight.type !== "arrival" || flight.minutesUntil < 0) {
+    return;
+  }
 
-  selectedAirportFlights[flight.operation] = flight;
+  selectedAirportFlights.arrival = flight;
 
   updateSelectedFlightDisplay();
 
-  const status =
-    document.getElementById("flightSelectionStatus");
+  document.getElementById("simulationFlightInfo").textContent =
+    `${flight.code} · Boeing 737 · 착륙 예정 ${flight.time}`;
 
-  const operationLabel =
-    flight.operation === "departure" ? "이륙" : "착륙";
+  document.getElementById("flightSelectionStatus").textContent =
+    `${flight.code} 착륙 항공편이 시뮬레이션 대상으로 선택되었습니다.`;
 
-status.textContent =
-  `${flight.code} ${operationLabel} 항공편이 선택되었습니다.`;
+  document.getElementById("prevention").scrollIntoView({
+    behavior: "smooth"
+  });
 }
 
 async function getWeather() {
@@ -828,12 +831,20 @@ function renderAirportSchedule() {
     if (flight.minutesUntil < 0) {
       status = "운항 완료";
       action = "-";
-    } else if (flight.isTarget) {
+    }
+     else if (flight.isTarget) {
       status = '<span class="range-label">예측 대상</span>';
       action = `
         <button class="flight-select-button"
           onclick="selectAirportFlight('${flight.code}')">
-          선택
+          착륙 시뮬레이션
+        </button>`;
+    } else if (flight.type === "arrival") {
+      status = "운항 예정";
+      action = `
+        <button class="flight-select-button"
+          onclick="selectAirportFlight('${flight.code}')">
+          착륙 시뮬레이션
         </button>`;
     } else if (flight.minutesUntil > 180) {
       status = "운항 예정";
