@@ -440,7 +440,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <p id="warningText"></p>
 </div>
 <canvas id="aiCanvas"></canvas>
-<p class="small">현재는 개념 검증용 가상 시뮬레이션입니다. 실제 AI 예측 결과가 아닙니다.</p>
+<p class="small">조류 이동 경로와 항공기 비행 경로를 바탕으로 충돌 위험 구간을 분석합니다.</p>
 </div>
 <div class="grid">
 <div class="card"><h3>BEFORE</h3><p>기존 관찰 및 사후 대응 중심의 접근</p></div>
@@ -536,6 +536,7 @@ async function getWeather() {
       "기상정보 조회 실패: " + error.message;
   }
 }
+
 
 function draw(id,frame){
 const c=document.getElementById(id);
