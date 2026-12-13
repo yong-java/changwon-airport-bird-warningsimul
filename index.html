@@ -84,18 +84,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
    출처: Open-Meteo API · 주남저수지 주변 대표 좌표의 기상모델 자료
  </p>
 </div>
-  <hr>
-
-  <h3>WEATHER & BIRD MIGRATION</h3>
-  <div id="weatherAssessment">
-    기상정보 조회 후 기상 조건과 조류 이동의 관계를 확인합니다.
-  </div>
-
-  <p class="small">
-    풍속·풍향·강수량·기온은 조류의 비행과 이동에 영향을 줄 수 있는 환경 요인입니다.
-    실제 이동 여부는 조류 관측자료와 함께 검증해야 합니다.
-  </p>
-</div>
+ 
 <div class="card">
   <h3>SPECIES</h3>
   <div class="metric">가창오리</div>
@@ -253,8 +242,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #294158;color:#8299b2
 <script>
 async function getWeather(){
   const result = document.getElementById('weatherResult');
-  const assessment = document.getElementById('weatherAssessment');
-
+  
   result.textContent = '실시간 기상정보 조회 중...';
 
   try {
@@ -282,28 +270,8 @@ async function getWeather(){
       '<p>풍향: ' + w.wind_direction_10m + '°</p>' +
       '<p class="small">자료 기준 시각: ' + w.time + '</p>';
 
-  let summary = "현재 기상 조건에서 별도의 변화 조건이 확인되지 않았습니다.";
+  
 
-    if (w.precipitation > 0 && w.wind_speed_10m >= 15) {
-      summary = "강수와 강한 바람이 함께 관측됩니다.";
-    } else if (w.precipitation > 0) {
-      summary = "강수 조건이 관측됩니다.";
-    } else if (w.wind_speed_10m >= 30) {
-      summary = "강한 바람이 관측됩니다.";
-    } else if (w.wind_speed_10m >= 15) {
-      summary = "비교적 강한 바람이 관측됩니다.";
-    }
-
-    assessment.innerHTML =
-      '<p>' + summary + '</p>' +
-      '<p class="small">기상 조건은 조류 이동에 영향을 줄 수 있는 환경 요인입니다. 실제 이동 여부는 관측자료로 검증해야 합니다.</p>';
-
-  } catch (error) {
-    result.textContent = '기상정보 조회 실패: ' + error.message;
-
-   
-
-    assessment.textContent = '기상정보를 불러오지 못했습니다.';
   }
 }
 
